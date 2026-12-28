@@ -727,10 +727,10 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// Register offline PWA Service Worker
+// Register offline PWA Service Worker (bypass HTTP cache for SW updates)
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   });
 }
 
@@ -740,6 +740,10 @@ async function init() {
   applySoundUI(store.prefs.sound);
   setupDialogLightDismissFallback();
   startTimerLoop();
+
+  if (navigator.storage?.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
 
   const initialPuzzle = await findPuzzleById(store.currentPuzzleId, store.customPuzzles);
   await loadPuzzle(initialPuzzle);

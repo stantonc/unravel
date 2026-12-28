@@ -1,8 +1,19 @@
-const CACHE_NAME = 'unravel-pwa-v6';
-const CORE_ASSETS = [
+const CACHE_NAME = 'unravel-pwa-v7';
+
+const STATIC_DATA_ASSETS = [
+  './data/pack-4x4.json',
+  './data/pack-5x5.json',
+  './data/pack-6x6.json',
+  './data/common-words.txt',
+  './data/obscure-words.txt',
+];
+
+const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
   './src/styles.css',
@@ -14,24 +25,23 @@ const CORE_ASSETS = [
   './src/app/library.js',
   './src/app/board.js',
   './src/app/main.js',
-  './data/pack-4x4.json',
-  './data/pack-5x5.json',
-  './data/pack-6x6.json',
-  './data/common-words.txt',
-  './data/obscure-words.txt',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll([...APP_SHELL_ASSETS, ...STATIC_DATA_ASSETS]))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -40,16 +50,35 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Puzzle packs & dictionaries are large and versioned: cache-first for instant offline startup
+  const isDataAsset = url.pathname.includes('/data/') || url.pathname.includes('/icons/');
+  if (isDataAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.status === 200) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return resp;
+        });
+      })
+    );
+    return;
+  }
+
+  // App shell (HTML, CSS, JS, manifest): network-first so updates arrive immediately when online,
+  // with seamless fallback to the offline cache in Airplane Mode
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((resp) => {
+    fetch(event.request)
+      .then((resp) => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return resp;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
