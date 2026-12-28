@@ -109,13 +109,28 @@ function formatTime(ms) {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
+const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function syncThemeColorMeta(theme) {
+  const isDark = theme === 'dark' || (theme === 'system' && darkMediaQuery.matches);
+  const color = isDark ? '#151412' : '#F6F3EC';
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    meta.setAttribute('content', color);
+  }
+}
+
 function applyTheme(theme) {
   if (theme === 'light' || theme === 'dark') {
     document.documentElement.dataset.theme = theme;
   } else {
     delete document.documentElement.dataset.theme;
   }
+  syncThemeColorMeta(theme);
 }
+
+darkMediaQuery.addEventListener('change', () => {
+  if (store.prefs.theme === 'system') syncThemeColorMeta('system');
+});
 
 function applySoundUI(enabled) {
   setSoundEnabled(enabled);

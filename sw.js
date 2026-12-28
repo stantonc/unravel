@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unravel-pwa-v5';
+const CACHE_NAME = 'unravel-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
