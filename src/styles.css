@@ -898,6 +898,15 @@ dialog::backdrop {
   margin-top: 4px;
 }
 
+.modal-actions-split {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-danger-text {
+  color: var(--danger);
+}
+
 /* Library Modal */
 .generator-card {
   display: flex;

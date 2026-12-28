@@ -13,6 +13,7 @@ import {
   saveStore,
   savePuzzleProgress,
   recordPuzzleFinished,
+  resetStatsAndProgress,
 } from './storage.js';
 import {
   setSoundEnabled,
@@ -87,9 +88,11 @@ const els = {
   statTotalWords: $('statTotalWords'),
   statCleanSolves: $('statCleanSolves'),
   bestTimesList: $('bestTimesList'),
+  resetStatsBtn: $('resetStatsBtn'),
 
   helpDialog: $('helpDialog'),
   giveUpDialog: $('giveUpDialog'),
+  resetStatsDialog: $('resetStatsDialog'),
 };
 
 let store = loadStore();
@@ -653,6 +656,26 @@ els.themeBtn.addEventListener('click', () => {
 });
 
 els.statsBtn.addEventListener('click', openStatsDialog);
+els.resetStatsBtn.addEventListener('click', () => {
+  els.statsDialog.close();
+  els.resetStatsDialog.returnValue = '';
+  els.resetStatsDialog.showModal();
+});
+
+els.resetStatsDialog.addEventListener('close', async () => {
+  const choice = els.resetStatsDialog.returnValue;
+  els.resetStatsDialog.returnValue = '';
+  if (choice === 'confirm') {
+    resetStatsAndProgress(store);
+    const puzzleToReload =
+      gameState && !gameState.puzzle.isCustom
+        ? gameState.puzzle
+        : await findPuzzleById('4x4-001');
+    await loadPuzzle(puzzleToReload);
+    showFeedback('Stats & progress reset', 'info', 1600);
+  }
+});
+
 els.helpBtn.addEventListener('click', () => els.helpDialog.showModal());
 
 els.expandWordsBtn.addEventListener('click', () => {

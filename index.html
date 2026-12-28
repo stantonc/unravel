@@ -224,7 +224,8 @@
 
     <div class="best-times-list" id="bestTimesList"></div>
 
-    <div class="modal-actions">
+    <div class="modal-actions modal-actions-split">
+      <button type="button" id="resetStatsBtn" class="btn btn-subtle btn-danger-text">Reset Stats</button>
       <form method="dialog">
         <button type="submit" class="btn btn-primary" autofocus>Back to Grid</button>
       </form>
@@ -267,6 +268,18 @@
     <form method="dialog" class="modal-actions">
       <button type="submit" value="cancel" class="btn btn-subtle" autofocus>Keep Playing</button>
       <button type="submit" value="confirm" class="btn btn-danger">Reveal All</button>
+    </form>
+  </dialog>
+
+  <!-- Reset Stats Confirmation Dialog -->
+  <dialog id="resetStatsDialog" class="modal-dialog modal-compact" aria-labelledby="resetStatsDialogTitle">
+    <div class="modal-header">
+      <h1 id="resetStatsDialogTitle" class="modal-title">Reset stats &amp; progress?</h1>
+    </div>
+    <p class="modal-subtitle">This clears your solved counts, streaks, best times, and saved puzzle progress on this device. Your theme and sound settings will stay intact.</p>
+    <form method="dialog" class="modal-actions">
+      <button type="submit" value="cancel" class="btn btn-subtle" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Reset Everything</button>
     </form>
   </dialog>
 

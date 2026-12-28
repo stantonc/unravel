@@ -115,3 +115,12 @@ export function savePuzzleProgress(store, puzzle, gameState) {
   };
   saveStore(store);
 }
+
+export function resetStatsAndProgress(store) {
+  const fresh = defaultData();
+  store.progress = {};
+  store.customPuzzles = {};
+  store.stats = fresh.stats;
+  saveStore(store);
+}
+
