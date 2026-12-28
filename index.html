@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F3EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Unravel — a tactile word-graph puzzle game. Trace connected words and watch used edges and letters vanish until only the final strand remains.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Unravel — Word Graph Puzzle</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <h1 class="wordmark">Unravel</h1>
+        <button type="button" id="puzzleSelectorBtn" class="puzzle-pill" aria-label="Open puzzle library">
+          <span id="puzzleBadgeLabel">4×4 · #1</span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4.2 6.2 8 10l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="soundBtn" class="icon-btn" aria-label="Toggle sound effects" title="Toggle sound">
+          <svg id="soundIconOn" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H3v6h3l5 4V5ZM22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" id="statsBtn" class="icon-btn" aria-label="View statistics" title="Statistics">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 19V11M12 19V5M19 19V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" id="themeBtn" class="icon-btn" aria-label="Switch color theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" id="helpBtn" class="icon-btn" aria-label="How to play" title="How to play">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9.6 9.4a2.5 2.5 0 0 1 4.7 1.1c0 1.6-2.3 2.1-2.3 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="17.2" r="1" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main class="stage">
+      <!-- Status & Live Trace Readout -->
+      <section class="status-strip" aria-label="Puzzle progress">
+        <div class="progress-meta">
+          <span class="progress-count">
+            <strong id="foundCount">0</strong><span class="progress-sep">/</span><span id="totalCount">16</span>
+            <span class="progress-label">words</span>
+          </span>
+          <div class="timer-pill" id="timerDisplay" aria-label="Elapsed time">0:00</div>
+          <span id="starStatus" class="star-badge" title="Find the longest word(s) in this grid">
+            <span class="star-glyph" aria-hidden="true">★</span>
+            <span id="starLabel">0/1</span>
+          </span>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="trace-bar" id="traceBar" aria-live="polite">
+          <span id="traceText" class="trace-placeholder">Trace or tap connected letters</span>
+        </div>
+      </section>
+
+      <!-- Interactive Letter Graph Board -->
+      <section class="board-wrap" aria-label="Letter grid">
+        <div id="finalStrandBanner" class="final-strand-banner" hidden>
+          Final strand — trace the last word!
+        </div>
+        <div id="board" class="board" data-size="4" role="application" aria-label="Word graph puzzle board">
+          <svg id="edgeSvg" class="edge-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <g id="edgesLayer"></g>
+            <g id="hintEdgesLayer"></g>
+            <g id="traceLayer"></g>
+          </svg>
+          <div id="tilesLayer" class="tiles-layer"></div>
+        </div>
+      </section>
+
+      <!-- Action Controls -->
+      <section class="controls-row" aria-label="Game controls">
+        <button type="button" id="clearBtn" class="btn btn-subtle" disabled>Clear</button>
+        <button type="button" id="submitBtn" class="btn btn-primary" disabled>Submit</button>
+        <button type="button" id="hintBtn" class="btn btn-subtle">
+          <svg class="btn-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 2.5a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9ZM8 16h4M8.7 18h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Hint</span>
+        </button>
+        <button type="button" id="giveUpBtn" class="btn btn-subtle">I'm Done</button>
+      </section>
+
+      <!-- Found Words Tray -->
+      <section class="words-tray" aria-label="Found words">
+        <div class="words-tray-header">
+          <span class="tray-title">Found Words</span>
+          <button type="button" id="expandWordsBtn" class="text-btn" aria-expanded="false">Show all</button>
+        </div>
+        <div id="foundWordsList" class="found-words-list" aria-live="polite">
+          <span class="empty-words-note">Found words appear here. Edges vanish once no remaining word needs them.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Puzzle Library & On-Demand Generator Dialog -->
+  <dialog id="libraryDialog" class="modal-dialog modal-library" closedby="any" aria-labelledby="libraryDialogTitle">
+    <div class="modal-header">
+      <h1 id="libraryDialogTitle" class="modal-title">Puzzle Library</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Close library">✕</button>
+      </form>
+    </div>
+
+    <div class="generator-card">
+      <div class="generator-copy">
+        <strong>Generate Fresh Grid</strong>
+        <span>Creates a brand-new verified puzzle offline with zero obscure words.</span>
+      </div>
+      <button type="button" id="generateFreshBtn" class="btn btn-primary btn-compact">
+        <span id="generateFreshLabel">New 4×4</span>
+      </button>
+    </div>
+
+    <div class="size-tabs" role="tablist" aria-label="Grid sizes">
+      <button type="button" class="size-tab" role="tab" data-size="4" aria-selected="true">4×4 Classic</button>
+      <button type="button" class="size-tab" role="tab" data-size="5" aria-selected="false">5×5 Standard</button>
+      <button type="button" class="size-tab" role="tab" data-size="6" aria-selected="false">6×6 Grand</button>
+    </div>
+
+    <div id="libraryGrid" class="library-grid" role="tabpanel"></div>
+  </dialog>
+
+  <!-- Completion / Reveal Dialog -->
+  <dialog id="resultDialog" class="modal-dialog" closedby="any" aria-labelledby="resultDialogTitle">
+    <div class="modal-header">
+      <h1 id="resultDialogTitle" class="modal-title">Unraveled!</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Close results">✕</button>
+      </form>
+    </div>
+    <p id="resultSubtitle" class="modal-subtitle"></p>
+
+    <div class="result-stats">
+      <div class="stat-box">
+        <span class="stat-value" id="resWords">0/0</span>
+        <span class="stat-label">Words</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-value" id="resTime">0:00</span>
+        <span class="stat-label">Time</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-value" id="resHints">0</span>
+        <span class="stat-label">Hints</span>
+      </div>
+    </div>
+
+    <div class="result-words-section">
+      <div class="result-words-heading">All Puzzle Words <span class="hint-sub">(tap a word to preview its path)</span></div>
+      <div id="resultWordsList" class="result-words-list"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="shareResultBtn" class="btn btn-subtle">Copy Summary</button>
+      <button type="button" id="nextPuzzleBtn" class="btn btn-primary" autofocus>Next Puzzle</button>
+    </div>
+  </dialog>
+
+  <!-- Stats Dialog -->
+  <dialog id="statsDialog" class="modal-dialog" closedby="any" aria-labelledby="statsDialogTitle">
+    <div class="modal-header">
+      <h1 id="statsDialogTitle" class="modal-title">Your Stats</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Close statistics">✕</button>
+      </form>
+    </div>
+
+    <div class="result-stats stats-grid-4">
+      <div class="stat-box">
+        <span class="stat-value" id="statSolved">0</span>
+        <span class="stat-label">Solved</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-value" id="statStreak">0</span>
+        <span class="stat-label">Streak</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-value" id="statTotalWords">0</span>
+        <span class="stat-label">Words</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-value" id="statCleanSolves">0</span>
+        <span class="stat-label">No-Hint</span>
+      </div>
+    </div>
+
+    <div class="best-times-list" id="bestTimesList"></div>
+
+    <div class="modal-actions">
+      <form method="dialog">
+        <button type="submit" class="btn btn-primary" autofocus>Back to Grid</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- How to Play Dialog -->
+  <dialog id="helpDialog" class="modal-dialog" closedby="any" aria-labelledby="helpDialogTitle">
+    <div class="modal-header">
+      <h1 id="helpDialogTitle" class="modal-title">How to Play</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Close instructions">✕</button>
+      </form>
+    </div>
+
+    <div class="help-body">
+      <p>Spell every hidden English word (<strong>4+ letters</strong>) by tracing connected letters along the drawn lines.</p>
+      <ul class="help-list">
+        <li><strong>Drag or tap:</strong> Swipe smoothly across connected tiles, or tap letters one by one and tap the last letter again (or press <strong>Submit</strong>).</li>
+        <li><strong>Living graph:</strong> When you find a word, any line or letter no longer needed by remaining words <em>disappears</em>.</li>
+        <li><strong>Final strand:</strong> Clear every other word and the last word stands alone as a single unbranched chain of letters.</li>
+        <li><strong>Starred words (★):</strong> Every grid hides at least one extra-long word marked with a gold star.</li>
+        <li><strong>Clean vocabulary:</strong> Only familiar, everyday English words — never obscure Scrabble trivia.</li>
+      </ul>
+    </div>
+
+    <div class="modal-actions">
+      <form method="dialog">
+        <button type="submit" class="btn btn-primary" autofocus>Let's Play</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Give Up Confirmation Dialog -->
+  <dialog id="giveUpDialog" class="modal-dialog modal-compact" aria-labelledby="giveUpDialogTitle">
+    <div class="modal-header">
+      <h1 id="giveUpDialogTitle" class="modal-title">Reveal remaining words?</h1>
+    </div>
+    <p class="modal-subtitle">This will end the current puzzle and show all remaining words and their paths on the board.</p>
+    <form method="dialog" class="modal-actions">
+      <button type="submit" value="cancel" class="btn btn-subtle" autofocus>Keep Playing</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Reveal All</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="./src/app/main.js"></script>
+</body>
+</html>

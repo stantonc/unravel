@@ -1,0 +1,12 @@
+{
+  "name": "unravel-word-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev_server.js",
+    "test": "node --test tests/*.test.js",
+    "gen:dict": "python3 scripts/build_dictionary.py",
+    "gen:packs": "node scripts/generate_packs.js --all"
+  }
+}
