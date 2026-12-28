@@ -2,6 +2,8 @@
 
 A mobile-first, offline-capable word-graph puzzle PWA. Trace connected 4+ letter English words across a living letter grid and watch used edges and letters vanish until only the final strand remains.
 
+**Play now:** https://stantonc.github.io/unravel/
+
 ## Features
 
 - **Living Word Graph:** 8-way adjacent edges (including crossing diagonals). Whenever a word is found, any edge or tile no longer needed by remaining words disappears — leaving the final word as a single unbranched chain.
@@ -33,4 +35,6 @@ npm run gen:packs
 
 ## Installing on Android (Pixel)
 
-Serve the repository over HTTPS (for example via **GitHub Pages** from `main` / root), open the URL in Chrome on Android, and choose **Install app / Add to Home screen** to play 100% offline.
+Open **https://stantonc.github.io/unravel/** in Chrome on Android and choose **Install app / Add to Home screen** to play 100% offline.
+
+*(If you fork this repository, enable **GitHub Pages** from `main` / `(root)` to host your own copy.)*
