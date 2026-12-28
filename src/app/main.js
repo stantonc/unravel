@@ -434,7 +434,7 @@ async function renderLibrary(size) {
     } else if (prog && prog.foundWords?.length > 0 && !prog.gaveUp) {
       meta.textContent = `${prog.foundWords.length}/${puzzle.words.length} found`;
     } else {
-      meta.textContent = `${puzzle.words.length}w · ${puzzle.meta.maxWordLength}★`;
+      meta.textContent = `${puzzle.words.length} words`;
     }
 
     btn.append(top, meta);
