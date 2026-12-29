@@ -788,7 +788,8 @@ button:focus-visible {
 }
 
 .found-words-list.is-expanded {
-  max-height: 280px;
+  max-height: none;
+  overflow-y: visible;
 }
 
 .empty-words-note {

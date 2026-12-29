@@ -374,10 +374,21 @@ function renderFoundWords() {
     chip.textContent = item.starred ? `★ ${item.word}` : item.word;
     els.foundWordsList.appendChild(chip);
   }
+
+  requestAnimationFrame(syncExpandWordsBtn);
+}
+
+function syncExpandWordsBtn() {
+  const expanded = els.foundWordsList.classList.contains('is-expanded');
+  const overflows = els.foundWordsList.scrollHeight > els.foundWordsList.clientHeight + 2;
+  els.expandWordsBtn.hidden = !expanded && !overflows;
+  els.expandWordsBtn.setAttribute('aria-expanded', String(expanded));
+  els.expandWordsBtn.textContent = expanded ? 'Collapse' : 'Show all';
 }
 
 async function loadPuzzle(puzzle) {
   gameState = createGameState(puzzle);
+  els.foundWordsList.classList.remove('is-expanded');
   store.currentPuzzleId = puzzle.id;
   store.currentSize = puzzle.size;
   if (puzzle.isCustom) {
@@ -694,10 +705,11 @@ els.resetStatsDialog.addEventListener('close', async () => {
 els.helpBtn.addEventListener('click', () => els.helpDialog.showModal());
 
 els.expandWordsBtn.addEventListener('click', () => {
-  const expanded = els.foundWordsList.classList.toggle('is-expanded');
-  els.expandWordsBtn.setAttribute('aria-expanded', String(expanded));
-  els.expandWordsBtn.textContent = expanded ? 'Collapse' : 'Show all';
+  els.foundWordsList.classList.toggle('is-expanded');
+  syncExpandWordsBtn();
 });
+
+window.addEventListener('resize', syncExpandWordsBtn);
 
 // Desktop keyboard controls
 window.addEventListener('keydown', (e) => {
