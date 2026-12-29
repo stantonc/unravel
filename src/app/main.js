@@ -291,7 +291,7 @@ function handleWordSubmit(path) {
   } else if (result.status === 'too-short') {
     showFeedback('Words must be at least 4 letters', 'error', 1400);
   } else if (result.status === 'not-a-word') {
-    showFeedback(`"${result.word}" is not in this grid`, 'error', 1400);
+    showFeedback(`"${result.word}" is not a valid word`, 'error', 1400);
   } else {
     showFeedback('Follow active connecting lines', 'error', 1400);
   }
