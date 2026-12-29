@@ -360,6 +360,9 @@ function renderHud() {
   els.postGameControls.hidden = !isFinished;
   els.wordsTrayHint.hidden = !isFinished;
   syncBoardEmptyHint();
+  if (isFinished) {
+    syncNextPuzzleButtons();
+  }
 
   els.hintBtn.disabled = isFinished;
   els.giveUpBtn.disabled = isFinished;
@@ -575,23 +578,42 @@ function openStatsDialog() {
   els.statsDialog.showModal();
 }
 
-async function loadNextPuzzle() {
-  if (!gameState) return;
+async function findNextPackPuzzle() {
+  if (!gameState || gameState.puzzle.isCustom) return null;
   const size = gameState.puzzle.size;
   const pack = await loadPack(size);
   const currentIdx = pack.findIndex((p) => p.id === gameState.puzzle.id);
 
-  // Pick next unsolved puzzle in same size pack, else generate fresh!
   for (let offset = 1; offset <= pack.length; offset++) {
     const cand = pack[(currentIdx + offset) % pack.length];
-    if (!store.progress[cand.id]?.completed) {
-      await loadPuzzle(cand);
-      return;
+    const prog = store.progress[cand.id];
+    if (!prog?.completed && !prog?.gaveUp) {
+      return cand;
     }
+  }
+  return null;
+}
+
+async function syncNextPuzzleButtons() {
+  if (!gameState) return;
+  const nextPack = await findNextPackPuzzle();
+  const label = nextPack ? 'Next Puzzle →' : 'Fresh Puzzle →';
+  els.postNextPuzzleBtn.textContent = label;
+  els.nextPuzzleBtn.textContent = label;
+}
+
+async function loadNextPuzzle() {
+  if (!gameState) return;
+  const size = gameState.puzzle.size;
+  const nextPack = await findNextPackPuzzle();
+  if (nextPack) {
+    await loadPuzzle(nextPack);
+    return;
   }
 
   const fresh = await generateFreshPuzzle(size);
   await loadPuzzle(fresh);
+  showFeedback(`Fresh ${fresh.size}×${fresh.size} grid ready!`, 'accepted', 1600);
 }
 
 /* ==========================================================================
@@ -680,27 +702,35 @@ els.giveUpDialog.addEventListener('close', () => {
   }
 });
 
-els.nextPuzzleBtn.addEventListener('click', async () => {
-  els.resultDialog.close();
-  await loadNextPuzzle();
-});
+async function handleAdvancePuzzle(btn, closeResultModal = false) {
+  const prevText = btn.textContent;
+  const isFresh = prevText.includes('Fresh');
+  btn.disabled = true;
+  btn.textContent = isFresh ? 'Generating…' : 'Loading…';
+  try {
+    await loadNextPuzzle();
+    if (closeResultModal && els.resultDialog.open) {
+      els.resultDialog.close();
+    }
+  } catch (err) {
+    if (closeResultModal && els.resultDialog.open) {
+      els.resultDialog.close();
+    }
+    showFeedback(err.message || 'Could not load next puzzle', 'error', 1800);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = prevText;
+  }
+}
+
+els.nextPuzzleBtn.addEventListener('click', () => handleAdvancePuzzle(els.nextPuzzleBtn, true));
 
 els.viewSummaryBtn.addEventListener('click', () => {
   if (!gameState) return;
   openResultDialog(gameState.completed);
 });
 
-els.postNextPuzzleBtn.addEventListener('click', async () => {
-  const prevText = els.postNextPuzzleBtn.textContent;
-  els.postNextPuzzleBtn.disabled = true;
-  els.postNextPuzzleBtn.textContent = 'Loading…';
-  try {
-    await loadNextPuzzle();
-  } finally {
-    els.postNextPuzzleBtn.disabled = false;
-    els.postNextPuzzleBtn.textContent = prevText;
-  }
-});
+els.postNextPuzzleBtn.addEventListener('click', () => handleAdvancePuzzle(els.postNextPuzzleBtn, false));
 
 els.shareResultBtn.addEventListener('click', async () => {
   if (!gameState) return;
