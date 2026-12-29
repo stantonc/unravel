@@ -742,7 +742,7 @@ button:focus-visible {
 }
 
 .controls-postgame {
-  grid-template-columns: 1fr 1.65fr;
+  grid-template-columns: 0.9fr 1fr 1.45fr;
 }
 
 .board-empty-hint {

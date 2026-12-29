@@ -116,6 +116,19 @@ export function savePuzzleProgress(store, puzzle, gameState) {
   saveStore(store);
 }
 
+export function restartPuzzleProgress(store, puzzleId) {
+  const prev = store.progress[puzzleId];
+  store.progress[puzzleId] = {
+    foundWords: [],
+    hintsUsed: 0,
+    elapsedMs: 0,
+    gaveUp: false,
+    completed: false,
+    recordedFinish: Boolean(prev?.recordedFinish),
+  };
+  saveStore(store);
+}
+
 export function resetStatsAndProgress(store) {
   const fresh = defaultData();
   store.progress = {};

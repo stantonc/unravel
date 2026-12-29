@@ -13,6 +13,7 @@ import {
   saveStore,
   savePuzzleProgress,
   recordPuzzleFinished,
+  restartPuzzleProgress,
   resetStatsAndProgress,
 } from './storage.js';
 import {
@@ -67,6 +68,7 @@ const els = {
   giveUpBtn: $('giveUpBtn'),
 
   postGameControls: $('postGameControls'),
+  replayPuzzleBtn: $('replayPuzzleBtn'),
   viewSummaryBtn: $('viewSummaryBtn'),
   postNextPuzzleBtn: $('postNextPuzzleBtn'),
 
@@ -724,6 +726,14 @@ async function handleAdvancePuzzle(btn, closeResultModal = false) {
 }
 
 els.nextPuzzleBtn.addEventListener('click', () => handleAdvancePuzzle(els.nextPuzzleBtn, true));
+
+els.replayPuzzleBtn.addEventListener('click', async () => {
+  if (!gameState) return;
+  const puzzle = gameState.puzzle;
+  restartPuzzleProgress(store, puzzle.id);
+  await loadPuzzle(puzzle);
+  showFeedback('Puzzle reset — go!', 'info', 1300);
+});
 
 els.viewSummaryBtn.addEventListener('click', () => {
   if (!gameState) return;
