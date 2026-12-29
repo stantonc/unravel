@@ -15,7 +15,7 @@ import {
   recordPuzzleFinished,
   restartPuzzleProgress,
   resetStatsAndProgress,
-} from './storage.js';
+} from './storage.js?v=13';
 import {
   setSoundEnabled,
   playWordAccepted,

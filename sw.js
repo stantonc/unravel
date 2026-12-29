@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unravel-pwa-v12';
+const CACHE_NAME = 'unravel-pwa-v13';
 
 const STATIC_DATA_ASSETS = [
   './data/pack-4x4.json',
@@ -31,7 +31,16 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll([...APP_SHELL_ASSETS, ...STATIC_DATA_ASSETS]))
+      .then((cache) =>
+        Promise.all([
+          ...APP_SHELL_ASSETS.map((u) =>
+            fetch(new Request(u, { cache: 'no-cache' })).then((r) => {
+              if (r.ok) return cache.put(u, r);
+            })
+          ),
+          cache.addAll(STATIC_DATA_ASSETS),
+        ])
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -68,10 +77,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell (HTML, CSS, JS, manifest): network-first so updates arrive immediately when online,
-  // with seamless fallback to the offline cache in Airplane Mode
+  // App shell (HTML, CSS, JS, manifest): network-first with ETag revalidation (bypassing GitHub Pages'
+  // 10-minute max-age HTTP cache) so HTML/CSS/JS never get out of sync, with offline cache fallback
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((resp) => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
