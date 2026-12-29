@@ -34,7 +34,7 @@ def min_zipf_for_length(length: int) -> float:
 # interjections, and non-English loanwords that slip through lowercase wamerican.
 BLOCKLIST = {
     # Profanity / crude / NSFW
-    "anal", "anus", "arse", "bitch", "bitches", "bitching", "bitchy", "boob", "boobs",
+    "anal", "anus", "arse", "asses", "bitch", "bitches", "bitching", "bitchy", "boob", "boobs",
     "bong", "bongs", "boner", "boners", "butt", "butts", "clit", "cock", "cocks",
     "coon", "crap", "crappy", "cunt", "cunts", "damn", "damned", "dick", "dicks",
     "dildo", "dildos", "dyke", "fags", "faggot", "fuck", "fucked", "fucker", "fuckers",

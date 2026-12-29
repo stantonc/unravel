@@ -101,11 +101,15 @@
             <g id="traceLayer"></g>
           </svg>
           <div id="tilesLayer" class="tiles-layer"></div>
+          <div id="boardEmptyHint" class="board-empty-hint" hidden>
+            <strong>Grid cleared</strong>
+            <span>Tap any word below to view its path</span>
+          </div>
         </div>
       </section>
 
-      <!-- Action Controls -->
-      <section class="controls-row" aria-label="Game controls">
+      <!-- Action Controls (Active Play) -->
+      <section id="playControls" class="controls-row" aria-label="Game controls">
         <button type="button" id="clearBtn" class="btn btn-subtle" disabled>Clear</button>
         <button type="button" id="submitBtn" class="btn btn-primary" disabled>Submit</button>
         <button type="button" id="hintBtn" class="btn btn-subtle">
@@ -117,10 +121,19 @@
         <button type="button" id="giveUpBtn" class="btn btn-subtle">I'm Done</button>
       </section>
 
+      <!-- Post-Game Action Controls -->
+      <section id="postGameControls" class="controls-row controls-postgame" aria-label="Post-game actions" hidden>
+        <button type="button" id="viewSummaryBtn" class="btn btn-subtle">Summary</button>
+        <button type="button" id="postNextPuzzleBtn" class="btn btn-primary">Next Puzzle →</button>
+      </section>
+
       <!-- Found Words Tray -->
       <section class="words-tray" aria-label="Found words">
         <div class="words-tray-header">
-          <span class="tray-title">Found Words</span>
+          <div class="tray-title-group">
+            <span class="tray-title">Found Words</span>
+            <span id="wordsTrayHint" class="tray-hint" hidden>· Tap to view path</span>
+          </div>
           <button type="button" id="expandWordsBtn" class="text-btn" aria-expanded="false" hidden>Show all</button>
         </div>
         <div id="foundWordsList" class="found-words-list" aria-live="polite">

@@ -741,6 +741,39 @@ button:focus-visible {
   height: 16px;
 }
 
+.controls-postgame {
+  grid-template-columns: 1fr 1.65fr;
+}
+
+.board-empty-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+  color: var(--ink-muted);
+}
+
+.board-empty-hint strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+.board-empty-hint span {
+  font-size: 0.86rem;
+  font-weight: 500;
+  max-width: 240px;
+  line-height: 1.35;
+}
+
 /* Found Words Tray */
 .words-tray {
   flex: 1 1 auto;
@@ -758,6 +791,14 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.tray-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
 }
 
 .tray-title {
@@ -765,6 +806,12 @@ button:focus-visible {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.tray-hint {
+  font-size: 0.76rem;
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
@@ -830,6 +877,12 @@ button:focus-visible {
 
 .word-chip.is-interactive:hover {
   border-color: var(--ink);
+}
+
+.word-chip.is-active-preview {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
 }
 
 /* ==========================================================================

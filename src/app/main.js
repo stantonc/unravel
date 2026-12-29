@@ -58,12 +58,19 @@ const els = {
   hintEdgesLayer: $('hintEdgesLayer'),
   traceLayer: $('traceLayer'),
   tilesLayer: $('tilesLayer'),
+  boardEmptyHint: $('boardEmptyHint'),
 
+  playControls: $('playControls'),
   clearBtn: $('clearBtn'),
   submitBtn: $('submitBtn'),
   hintBtn: $('hintBtn'),
   giveUpBtn: $('giveUpBtn'),
 
+  postGameControls: $('postGameControls'),
+  viewSummaryBtn: $('viewSummaryBtn'),
+  postNextPuzzleBtn: $('postNextPuzzleBtn'),
+
+  wordsTrayHint: $('wordsTrayHint'),
   expandWordsBtn: $('expandWordsBtn'),
   foundWordsList: $('foundWordsList'),
 
@@ -98,6 +105,7 @@ const els = {
 let store = loadStore();
 let gameState = null;
 let currentLibrarySize = store.currentSize || 4;
+let activePreviewWord = null;
 let feedbackTimer = null;
 let timerInterval = null;
 let lastTickMs = null;
@@ -269,7 +277,10 @@ function handleWordSubmit(path) {
     if (result.completed) {
       playPuzzleComplete();
       recordPuzzleFinished(store, gameState.puzzle, gameState, true);
-      showFeedback(`★ ${result.word} — UNRAVELED!`, 'starred', 0);
+      const finishLabel = result.isStarred
+        ? `★ ${result.word} — UNRAVELED!`
+        : `${result.word} — UNRAVELED!`;
+      showFeedback(finishLabel, result.isStarred ? 'starred' : 'accepted', 0);
       setTimeout(() => openResultDialog(true), 420);
     } else {
       playWordAccepted(result.isStarred);
@@ -295,6 +306,28 @@ function handleWordSubmit(path) {
   } else {
     showFeedback('Follow active connecting lines', 'error', 1400);
   }
+}
+
+function syncBoardEmptyHint() {
+  if (!gameState) {
+    els.boardEmptyHint.hidden = true;
+    return;
+  }
+  els.boardEmptyHint.hidden = !(gameState.completed && !activePreviewWord);
+}
+
+function previewWord(word, path, isFound) {
+  if (activePreviewWord === word) {
+    activePreviewWord = null;
+    board.setPreviewPath(null);
+    renderIdleTraceBar();
+  } else {
+    activePreviewWord = word;
+    board.setPreviewPath(path);
+    showFeedback(`Path: ${word}`, isFound ? 'accepted' : 'error', 0);
+  }
+  syncBoardEmptyHint();
+  renderFoundWords();
 }
 
 function renderHud() {
@@ -323,6 +356,10 @@ function renderHud() {
 
   const isFinished = completed || gaveUp;
   els.finalStrandBanner.hidden = isFinished || total - found !== 1;
+  els.playControls.hidden = isFinished;
+  els.postGameControls.hidden = !isFinished;
+  els.wordsTrayHint.hidden = !isFinished;
+  syncBoardEmptyHint();
 
   els.hintBtn.disabled = isFinished;
   els.giveUpBtn.disabled = isFinished;
@@ -366,9 +403,12 @@ function renderFoundWords() {
     if (!item.found) chip.classList.add('is-missed');
     if (isFinished) {
       chip.classList.add('is-interactive');
+      if (activePreviewWord === item.word) {
+        chip.classList.add('is-active-preview');
+        chip.setAttribute('aria-pressed', 'true');
+      }
       chip.addEventListener('click', () => {
-        board.setPreviewPath(item.path);
-        showFeedback(`Path: ${item.word}`, item.found ? 'accepted' : 'error', 0);
+        previewWord(item.word, item.path, item.found);
       });
     }
     chip.textContent = item.starred ? `★ ${item.word}` : item.word;
@@ -388,6 +428,7 @@ function syncExpandWordsBtn() {
 
 async function loadPuzzle(puzzle) {
   gameState = createGameState(puzzle);
+  activePreviewWord = null;
   els.foundWordsList.classList.remove('is-expanded');
   store.currentPuzzleId = puzzle.id;
   store.currentSize = puzzle.size;
@@ -499,8 +540,8 @@ function openResultDialog(wasCompleted) {
     btn.textContent = isStarred ? `★ ${entry.word}` : entry.word;
     btn.addEventListener('click', () => {
       els.resultDialog.close();
-      board.setPreviewPath(entry.path);
-      showFeedback(`Path: ${entry.word}`, isFound ? 'accepted' : 'error', 0);
+      activePreviewWord = null;
+      previewWord(entry.word, entry.path, isFound);
     });
     els.resultWordsList.appendChild(btn);
   }
@@ -642,6 +683,23 @@ els.giveUpDialog.addEventListener('close', () => {
 els.nextPuzzleBtn.addEventListener('click', async () => {
   els.resultDialog.close();
   await loadNextPuzzle();
+});
+
+els.viewSummaryBtn.addEventListener('click', () => {
+  if (!gameState) return;
+  openResultDialog(gameState.completed);
+});
+
+els.postNextPuzzleBtn.addEventListener('click', async () => {
+  const prevText = els.postNextPuzzleBtn.textContent;
+  els.postNextPuzzleBtn.disabled = true;
+  els.postNextPuzzleBtn.textContent = 'Loading…';
+  try {
+    await loadNextPuzzle();
+  } finally {
+    els.postNextPuzzleBtn.disabled = false;
+    els.postNextPuzzleBtn.textContent = prevText;
+  }
 });
 
 els.shareResultBtn.addEventListener('click', async () => {
