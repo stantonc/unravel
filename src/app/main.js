@@ -73,7 +73,6 @@ const els = {
   postNextPuzzleBtn: $('postNextPuzzleBtn'),
 
   wordsTrayHint: $('wordsTrayHint'),
-  expandWordsBtn: $('expandWordsBtn'),
   foundWordsList: $('foundWordsList'),
 
   libraryDialog: $('libraryDialog'),
@@ -283,7 +282,6 @@ function handleWordSubmit(path) {
         ? `★ ${result.word} — UNRAVELED!`
         : `${result.word} — UNRAVELED!`;
       showFeedback(finishLabel, result.isStarred ? 'starred' : 'accepted', 0);
-      setTimeout(() => openResultDialog(true), 420);
     } else {
       playWordAccepted(result.isStarred);
       savePuzzleProgress(store, gameState.puzzle, gameState);
@@ -385,20 +383,27 @@ function renderFoundWords() {
     return;
   }
 
-  // During play show most recently found first; after finish show all words interactive!
-  const items = isFinished
-    ? puzzle.words.map((w) => ({
-        word: w.word,
-        path: w.path,
-        found: foundSet.has(w.word),
-        starred: starredWords.has(w.word),
-      }))
-    : [...foundWords].reverse().map((word) => ({
-        word,
-        path: gameState.wordMap.get(word)?.path,
-        found: true,
-        starred: starredWords.has(word),
-      }));
+  // Always keep found words in reverse discovery order (newest first, no jarring re-sort on win).
+  // When revealed via "I'm Done", append missed words cleanly at the end.
+  const items = [...foundWords].reverse().map((word) => ({
+    word,
+    path: gameState.wordMap.get(word)?.path,
+    found: true,
+    starred: starredWords.has(word),
+  }));
+
+  if (isFinished) {
+    for (const entry of puzzle.words) {
+      if (!foundSet.has(entry.word)) {
+        items.push({
+          word: entry.word,
+          path: entry.path,
+          found: false,
+          starred: starredWords.has(entry.word),
+        });
+      }
+    }
+  }
 
   for (const item of items) {
     const chip = document.createElement(isFinished ? 'button' : 'span');
@@ -419,22 +424,11 @@ function renderFoundWords() {
     chip.textContent = item.starred ? `★ ${item.word}` : item.word;
     els.foundWordsList.appendChild(chip);
   }
-
-  requestAnimationFrame(syncExpandWordsBtn);
-}
-
-function syncExpandWordsBtn() {
-  const expanded = els.foundWordsList.classList.contains('is-expanded');
-  const overflows = els.foundWordsList.scrollHeight > els.foundWordsList.clientHeight + 2;
-  els.expandWordsBtn.hidden = !expanded && !overflows;
-  els.expandWordsBtn.setAttribute('aria-expanded', String(expanded));
-  els.expandWordsBtn.textContent = expanded ? 'Collapse' : 'Show all';
 }
 
 async function loadPuzzle(puzzle) {
   gameState = createGameState(puzzle);
   activePreviewWord = null;
-  els.foundWordsList.classList.remove('is-expanded');
   store.currentPuzzleId = puzzle.id;
   store.currentSize = puzzle.size;
   if (puzzle.isCustom) {
@@ -700,7 +694,6 @@ els.giveUpDialog.addEventListener('close', () => {
     renderHud();
     renderFoundWords();
     renderIdleTraceBar();
-    openResultDialog(false);
   }
 });
 
@@ -801,13 +794,6 @@ els.resetStatsDialog.addEventListener('close', async () => {
 });
 
 els.helpBtn.addEventListener('click', () => els.helpDialog.showModal());
-
-els.expandWordsBtn.addEventListener('click', () => {
-  els.foundWordsList.classList.toggle('is-expanded');
-  syncExpandWordsBtn();
-});
-
-window.addEventListener('resize', syncExpandWordsBtn);
 
 // Desktop keyboard controls
 window.addEventListener('keydown', (e) => {

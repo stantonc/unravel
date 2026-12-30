@@ -819,28 +819,11 @@ button:focus-visible {
   color: var(--ink-muted);
 }
 
-.text-btn {
-  border: none;
-  background: none;
-  padding: 2px 4px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--accent);
-}
-
 .found-words-list {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
   gap: 6px;
-  max-height: 148px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-.found-words-list.is-expanded {
-  max-height: none;
-  overflow-y: visible;
 }
 
 .empty-words-note {

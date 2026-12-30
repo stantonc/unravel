@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unravel-pwa-v13';
+const CACHE_NAME = 'unravel-pwa-v14';
 
 const STATIC_DATA_ASSETS = [
   './data/pack-4x4.json',
