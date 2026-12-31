@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unravel-pwa-v14';
+const CACHE_NAME = 'unravel-pwa-v15';
 
 const STATIC_DATA_ASSETS = [
   './data/pack-4x4.json',
@@ -32,14 +32,13 @@ self.addEventListener('install', (event) => {
     caches
       .open(CACHE_NAME)
       .then((cache) =>
-        Promise.all([
-          ...APP_SHELL_ASSETS.map((u) =>
+        Promise.all(
+          [...APP_SHELL_ASSETS, ...STATIC_DATA_ASSETS].map((u) =>
             fetch(new Request(u, { cache: 'no-cache' })).then((r) => {
               if (r.ok) return cache.put(u, r);
             })
-          ),
-          cache.addAll(STATIC_DATA_ASSETS),
-        ])
+          )
+        )
       )
       .then(() => self.skipWaiting())
   );

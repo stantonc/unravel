@@ -135,3 +135,40 @@ test('game engine rejects invalid paths, duplicates, short words, and escalates 
   const dupRes = submitPath(state, h1.path);
   assert.ok(dupRes.status === 'already-found' || dupRes.status === 'invalid-path');
 });
+
+test('dictionary excludes slurs, profanity, and offensive words and places them in guard tier', () => {
+  const commonSet = new Set(commonWords);
+  const obscureSet = new Set(obscureWords);
+  const mustBeBlocked = [
+    'NIGGA', 'NIGGAS', 'NIGGER', 'NEGRO', 'FAGGOT', 'RETARD', 'RETARDED',
+    'ASSHOLE', 'ASSES', 'BASTARD', 'BULLSHIT', 'MOTHERFUCKER', 'GODDAMN',
+    'INCEST', 'NIPPLE', 'ORGASM', 'MASTURBATE', 'PORNOGRAPHY', 'PROSTITUTE',
+    'URINE', 'VOMIT', 'MURDER', 'SUICIDE', 'HOLOCAUST', 'GENOCIDE',
+  ];
+  for (const w of mustBeBlocked) {
+    assert.equal(commonSet.has(w), false, `Expected ${w} to be excluded from common-words.txt`);
+    assert.equal(obscureSet.has(w), true, `Expected ${w} to be guarded in obscure-words.txt`);
+  }
+});
+
+test('all 120 pre-generated puzzles are exhaustive, connected, and free of obscure/blocked words', () => {
+  let checked = 0;
+  for (const size of [4, 5, 6]) {
+    const pack = JSON.parse(fs.readFileSync(path.join(dataDir, `pack-${size}x${size}.json`), 'utf8'));
+    assert.equal(pack.puzzles.length, 40);
+    for (const p of pack.puzzles) {
+      const sol = solveGraph(p.letters, p.edges, trie);
+      assert.equal(sol.aborted, false, `${p.id} solver aborted`);
+      assert.equal(
+        sol.obscurePaths.length,
+        0,
+        `${p.id} formed obscure/blocked words: ${sol.obscurePaths.map((x) => x.word).join(', ')}`
+      );
+      assert.equal(sol.duplicateCommonWords, 0, `${p.id} has duplicate paths`);
+      assert.equal(sol.commonByWord.size, p.words.length, `${p.id} word count mismatch`);
+      assert.ok(isGraphConnected(size * size, p.edges), `${p.id} disconnected`);
+      checked++;
+    }
+  }
+  assert.equal(checked, 120);
+});
