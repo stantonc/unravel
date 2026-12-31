@@ -31,6 +31,8 @@ import {
 } from './library.js';
 import { BoardController } from './board.js';
 
+export const APP_VERSION = 'v16';
+
 const $ = (id) => document.getElementById(id);
 
 const els = {
@@ -832,6 +834,8 @@ if ('serviceWorker' in navigator) {
 
 // Boot
 async function init() {
+  const versionEl = $('appVersionTag');
+  if (versionEl) versionEl.textContent = `Unravel · ${APP_VERSION}`;
   applyTheme(store.prefs.theme);
   applySoundUI(store.prefs.sound);
   setupDialogLightDismissFallback();
